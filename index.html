@@ -77,7 +77,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 </main>
 <script>
 // ضع هنا رابط Google Apps Script (ينتهي بـ /exec)
-const APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbyAmKyFxPX3khZ-xd9zfgUCQs2e3VFG2ESsaE1rp1J-lj2HbRq0Gj224hEMy_O-U2tV/exec';
+const APPS_SCRIPT_URL='PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
 // [النوع: s اختيار واحد، m متعدد، t نص، s2 نص قصير] ، السؤال، الخيارات مفصولة بـ |
 const Q=[
 ['s','صلتك بالشخص المعني','الأم|الأب|قريب/ولي|أعتني بنفسي (بالغ)','family-support','من أنتم؟','نتعرّف على صلتكم بالشخص المعني.'],
@@ -149,9 +149,10 @@ $('form').onsubmit=async e=>{
   if(!APPS_SCRIPT_URL.startsWith('https://script.google.com/macros/s/')){$('error').textContent='لم يتم إعداد رابط حفظ الإجابات بعد.';return}
   $('send').disabled=true;$('send').textContent='جارٍ الإرسال…';
   try{
-    await fetch(APPS_SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({formId:'parents',answers:A,consent:true})});
+    const res=await fetch(APPS_SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({formId:'parents',answers:A,consent:true})});
+    const out=await res.json();if(!out.ok)throw new Error(out.error);
     $('form').classList.add('hidden');$('thanks').classList.remove('hidden');scrollTo(0,0);
-  }catch(err){$('error').textContent='تعذّر الإرسال. تحققوا من الإنترنت وحاولوا مجددًا.';$('send').disabled=false;$('send').textContent='إرسال الإجابات'}
+  }catch(err){console.error('[الإرسال]',err);$('error').textContent='تعذّر الإرسال. تحققوا من الإنترنت وحاولوا مجددًا.';$('send').disabled=false;$('send').textContent='إرسال الإجابات'}
 };
 show(0);
 const vid=$('vid');
