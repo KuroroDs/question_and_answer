@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b4f49"><title>استبيان الأولياء | RehaLink</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#0f766e;--deep:#0b4f49;--ink:#18332e;--muted:#647873;--soft:#e8f4f1;--line:#dce8e4;--sun:#ffc86b}
+*{box-sizing:border-box}body{margin:0;background:#f3f7f6;color:var(--ink);font-family:"Readex Pro",system-ui,Tahoma,sans-serif;line-height:1.75}
+.hidden{display:none!important}.wrap{width:min(960px,100%);margin:auto;padding:20px 14px 40px}
+.hero{background:var(--deep);color:#fff;border-radius:24px;padding:24px}.hero h1{margin:0;font-size:clamp(23px,5vw,32px)}.hero p{margin:6px 0 0;color:#cfe9e2;font-size:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.notice{display:flex;gap:10px;margin:14px 0;font-size:14px}.notice small{display:block;color:var(--muted)}
+.track{height:7px;background:#dfeae6;border-radius:9px;overflow:hidden;margin-bottom:14px}.track i{display:block;width:0;height:100%;background:var(--brand);transition:width .6s}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+.side{background:linear-gradient(145deg,#d9eee8,#eef7f3);border-radius:18px;padding:24px;text-align:center;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.side img{width:150px;height:150px;object-fit:cover;border-radius:40px}.side strong{font-size:19px;margin-top:14px}.side p{margin:4px 0;font-size:13px;color:var(--muted)}
+h2{font-size:19px;margin:0 0 14px}
+.choice{display:flex;gap:10px;align-items:center;padding:10px 12px;margin:4px 0;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:.2s;animation:rise .4s backwards}
+.choice:hover{transform:translateX(-4px);border-color:var(--brand)}.choice:has(:checked){background:var(--soft);border-color:var(--brand);font-weight:600}
+input{accent-color:var(--brand)}textarea,input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit}textarea{min-height:110px}
+.in{animation:next .45s both}.in.prev{animation-name:prev}
+.side.in *{animation:rise .5s both}
+.nav{display:flex;gap:10px;align-items:center;margin-top:12px}
+button{font:inherit;font-weight:700;border:0;border-radius:13px;padding:13px 20px;cursor:pointer;background:var(--brand);color:#fff}button:disabled{opacity:.4;cursor:default}
+#back{background:#fff;color:var(--ink);border:1px solid var(--line)}#next,#send{margin-inline-start:auto}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+#error{color:#b42318;min-height:24px;margin:8px 0 0;font-size:13px}
+.intro{position:fixed;inset:0;z-index:9;display:flex;overflow:auto;padding:24px;background:var(--deep);color:#fff;text-align:center;clip-path:circle(150%);transition:clip-path .85s cubic-bezier(.7,0,.2,1)}
+.intro.leave{clip-path:circle(0 at 50% 80%);pointer-events:none}.intro div{margin:auto;width:min(520px,100%)}
+.logo{display:grid;place-items:center;width:78px;height:78px;margin:auto;border-radius:24px;background:#fff;color:var(--brand);font-size:38px;font-weight:700;animation:land .8s both}
+.intro h2{font-size:clamp(40px,11vw,68px);margin:10px 0;direction:ltr;animation:rise .8s .4s both}.intro p{color:#cfe9e2;animation:rise .8s .7s both}
+.intro svg{width:100%;overflow:visible}.intro path{fill:none;stroke:#8fd3c3;stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2s .8s forwards}
+.intro circle{fill:var(--sun);animation:fade .4s both}.intro button{background:#fff;color:var(--deep);border-radius:99px;padding:15px 40px;margin-top:14px;animation:rise .7s 2s both}
+.done{text-align:center;margin-top:14px;animation:rise .6s both}.done span{display:block;font-size:52px;color:var(--brand);animation:land .7s .3s both}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes fade{from{opacity:0}}@keyframes land{from{opacity:0;transform:scale(.3)}}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}@keyframes next{from{opacity:0;transform:translateX(45px)}}@keyframes prev{from{opacity:0;transform:translateX(-45px)}}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.side{order:-1;padding:14px}.side img{width:90px;height:90px;border-radius:26px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
+</style>
+<style>
+#vid{display:block;width:100%;max-height:50vh;object-fit:contain;border-radius:20px}
+.intro.has-video .logo,.intro.has-video svg{display:none}
+.intro.has-video div{width:min(820px,100%)}
+.intro #sound{background:transparent;color:#fff;border:1px solid #ffffff66;margin-inline-end:8px;animation:none}
+</style>
+<style>
+/* الفيديو ملء الشاشة */
+.intro.has-video #vid{position:fixed;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0;z-index:0}
+.intro.has-video div{margin:auto auto 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+.intro.has-video :is(h2,p,button){position:relative;z-index:1}
+.intro.has-video :is(h2,p){margin:4px 0;text-shadow:0 2px 14px #000c}
+.intro.has-video button{box-shadow:0 6px 24px #0008}
+.intro.has-video #sound{background:#0009}
+</style>
+<noscript><style>.intro{display:none}</style></noscript>
+</head>
+<body>
+<div class="intro" id="intro"><div>
+<!-- مكان الفيديو: حط الملف في assets/intro.mp4 -->
+<video id="vid" class="hidden" src="assets/intro.mp4" autoplay muted playsinline preload="auto"></video>
+<span class="logo">R</span><h2>RehaLink</h2><p>نرافقكم نحو دعم أفضل، خطوة بخطوة</p>
+<svg viewBox="0 0 400 90" aria-hidden="true"><path pathLength="1" d="M385 70C330 70 320 25 265 30S195 80 140 60S70 15 15 22"/><circle cx="385" cy="70" r="7" style="animation-delay:.8s"/><circle cx="265" cy="30" r="7" style="animation-delay:1.4s"/><circle cx="140" cy="60" r="7" style="animation-delay:2s"/><circle cx="15" cy="22" r="11" style="animation-delay:2.7s"/></svg>
+<button type="button" id="sound" class="hidden">تشغيل الصوت</button><button type="button" id="start">ابدأ الاستبيان</button>
+</div></div>
+
+<main class="wrap">
+<header class="hero"><h1>استبيان الأولياء</h1><p>نودّ فهم احتياجات الأسر وتحدياتها في الوصول إلى خدمات التأهيل والمرافقة. من 3 إلى 4 دقائق، دون أسماء أو أرقام هواتف.</p></header>
+<form id="form" novalidate>
+<label class="card notice"><input type="checkbox" id="consent"><span>أوافق على المشاركة واستخدام إجاباتي بصورة مجمّعة دون ذكر هويتي.<small>المشاركة اختيارية. لا تكتبوا أسماء الأطفال أو معلومات تعريفية أو تفاصيل طبية شخصية.</small></span></label>
+<div class="track"><i id="bar"></i></div>
+<div class="grid"><section class="card" id="q"></section><aside class="side" id="side"><img id="img" alt=""><strong id="vt"></strong><p id="vd"></p></aside></div>
+<p id="error" role="alert"></p>
+<div class="nav"><button type="button" id="back">السابق</button><span id="count"></span><button type="button" id="next">التالي</button><button id="send">إرسال الإجابات</button></div>
+</form>
+<div class="card done hidden" id="thanks"><span>✓</span><h2>شكرًا لمشاركتكم 🌿</h2><p>تم إرسال إجاباتكم.</p></div>
+</main>
+<script>
+// ضع هنا رابط Google Apps Script (ينتهي بـ /exec)
+const APPS_SCRIPT_URL='PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+// [النوع: s اختيار واحد، m متعدد، t نص، s2 نص قصير] ، السؤال، الخيارات مفصولة بـ |
+const Q=[
+['s','صلتك بالشخص المعني','الأم|الأب|قريب/ولي|أعتني بنفسي (بالغ)','family-support','من أنتم؟','نتعرّف على صلتكم بالشخص المعني.'],
+['s','الفئة العمرية للشخص المعني','أقل من 3 سنوات|3–5|6–10|11–17|18 فأكثر','child-development','مرحلة النمو','تختلف الاحتياجات باختلاف العمر.'],
+['m','الخدمة التي تحتاجونها','أرطفونيا|علاج طبيعي/كينيزيتيرابي|دعم نفسي|دعم تعلّمي|أخرى','speech-therapy','الخدمات المناسبة','أنواع الدعم التي تبحثون عنها.'],
+['s','هل يتلقى حاليًا جلسات؟','نعم بانتظام|نعم لكن متقطع|توقّف|لم يبدأ بعد','appointment-planning','المتابعة الحالية','كيف تسير المتابعة العلاجية.'],
+['m','ما الذي يصعّب الاستمرار في الجلسات؟','المسافة/المواصلات|التكلفة|توقيت الجلسات|صعوبة حجز موعد|رفض الطفل|لا نعرف كيف نطبّق التمارين في البيت|لم نلاحظ تقدمًا|لا توجد صعوبة','family-challenges','التحديات اليومية','لتصميم خدمة أكثر ملاءمة للأسرة.'],
+['s','هل جرّبتم جلسة علاجية عبر الفيديو؟','نعم وكانت مفيدة|نعم لكنها لم تناسبنا|لا لكن مستعد للتجربة|لا أفضّلها','online-therapy','العلاج عن بُعد','تجربتكم مع الجلسات عبر الفيديو.'],
+['s','هل يتوفر لديكم إنترنت وجهاز ومكان هادئ؟','نعم|إلى حد ما|لا','digital-access','الإمكانات التقنية','عوامل مهمة للتجربة عن بُعد.'],
+['s','ما السعر الذي تقبلون دفعه لحصة عن بُعد (30–45 د)؟','أقل من 800 دج|800–1000 دج|1001–1500 دج|1501–2500 دج|أكثر من 2500 دج','service-pricing','تكلفة مناسبة','رأيكم يساعد على تسعير واضح.'],
+['m','ما الذي يجعلك تثق في خدمة عن بُعد؟ (حتى 3)','مختص مؤهل ومتحقق من شهاداته|تقييم أولي واضح|متابعة مكتوبة للتقدم|حماية خصوصية الطفل|سعر واضح|إمكانية الحصة الحضورية','privacy-security','الثقة والأمان','الخصوصية وكفاءة المختص أساسية.'],
+['s','هل تفضّلون منصة واحدة تجمع الأرطفوني والنفساني والمعالج الطبيعي؟','نعم|لا، أفضّل كل تخصص منفصلًا|لا أدري','care-team','تنسيق الرعاية','جمع التخصصات في مكان واحد.'],
+['m','ما الذي ينقصكم لمتابعة الأنشطة المنزلية؟','شرح مبسّط للتمارين|فيديوهات توضيحية|متابعة المختص بين الجلسات|وقت كافٍ|لا ينقصنا شيء','home-activities','المرافقة المنزلية','الدعم بين الجلسات.'],
+['s','هل تهمّكم دورات توعوية للأولياء حول النمو الطبيعي للطفل والاضطرابات وأساليب المرافقة؟','نعم جدًا|نعم نوعًا ما|لا','parent-learning','التوعية والتعلّم','فهم النمو وطرق المرافقة.'],
+['m','المواضيع التي تهمّكم في الدورات (حتى 3)','مراحل النمو الطبيعي (لغة، حركة، سلوك)|علامات الإنذار المبكر|اضطرابات اللغة والنطق|التوحد وفرط الحركة|الشلل الدماغي والإعاقة الحركية|الصعوبات الدراسية|التعامل مع السلوك والانفعالات|التمارين المنزلية','learning-topics','المواضيع المهمة','اختاروا الأكثر فائدة لكم.'],
+['s','الصيغة المفضلة للدورة','مباشر عبر الإنترنت|مسجّلة أشاهدها متى شئت|لقاء حضوري|مجموعة أسئلة وأجوبة مع مختص','course-format','طريقة التعلّم','لكل أسرة طريقة مفضلة.'],
+['s','السعر المناسب لدورة توعوية واحدة (ساعة إلى ساعتين)','مجانية فقط|أقل من 500 دج|500–1000 دج|1001–2000 دج|أكثر من 2000 دج','course-pricing','ميزانية الدورة','السعر الذي ترونه مناسبًا.'],
+['t','ما أهم مشكلة تتمنى أن تحلّها خدمة مثل RehaLink؟','','trust-and-feedback','صوتكم مهم','شاركونا المشكلة الأهم.'],
+['s2','الولاية (اختياري)','','wilaya-location','منطقتكم','تساعدنا على فهم توزيع الاحتياجات.']
+];
+const $=id=>document.getElementById(id),A=Q.map(q=>q[0]==='m'?[]:'');
+const optional=i=>i===10||Q[i][0][0]==='t'||Q[i][0]==='s2';
+const ready=i=>optional(i)||A[i].length>0;
+let cur=0,tap=false;
+function nav(){
+  $('back').disabled=cur===0;
+  $('next').classList.toggle('hidden',cur===Q.length-1);$('next').disabled=!ready(cur);
+  $('send').classList.toggle('hidden',cur!==Q.length-1);
+  $('bar').style.width=A.filter(a=>a.length).length/Q.length*100+'%';
+  $('count').textContent=(cur+1)+' / '+Q.length;
+}
+function show(i,back){
+  cur=i;const [type,title,opts,pic,vt,vd]=Q[i],box=$('q');
+  box.innerHTML='<h2></h2>';box.firstChild.textContent=title+(i===10?' (اختياري)':'');
+  if(type==='s'||type==='m'){
+    opts.split('|').forEach((o,n)=>{
+      const l=document.createElement('label'),x=document.createElement('input');
+      l.className='choice';l.style.animationDelay=n*50+'ms';
+      x.type=type==='s'?'radio':'checkbox';x.name='c';x.checked=type==='s'?A[i]===o:A[i].includes(o);
+      x.onchange=()=>{
+        $('error').textContent='';
+        if(type==='s'){A[i]=o;if(tap&&i<Q.length-1)setTimeout(()=>{if(cur===i)show(i+1)},450)}
+        else if(!x.checked)A[i]=A[i].filter(v=>v!==o);
+        else if(title.includes('حتى 3')&&A[i].length>=3){x.checked=false;$('error').textContent='يمكن اختيار 3 خيارات كحد أقصى.'}
+        else A[i].push(o);
+        nav();
+      };
+      l.append(x,o);box.append(l);
+    });
+  }else{
+    const x=document.createElement(type==='t'?'textarea':'input');
+    if(type==='s2')x.type='text';
+    x.maxLength=type==='t'?500:80;x.value=A[i];x.setAttribute('aria-label',title);
+    x.oninput=()=>{A[i]=x.value.trim();nav()};box.append(x);
+  }
+  for(const el of [box,$('side')]){el.classList.remove('in','prev');void el.offsetWidth;el.classList.add('in');if(back)el.classList.add('prev')}
+  $('img').classList.remove('hidden');$('img').src='assets/'+pic+'.webp';$('vt').textContent=vt;$('vd').textContent=vd;
+  $('error').textContent='';nav();
+}
+$('img').onerror=()=>$('img').classList.add('hidden');
+$('q').onpointerdown=()=>tap=true;$('q').onkeydown=()=>tap=false;
+$('back').onclick=()=>show(cur-1,true);$('next').onclick=()=>show(cur+1);
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  if(cur<Q.length-1){if(ready(cur))show(cur+1);return}
+  const miss=Q.findIndex((q,i)=>!ready(i));
+  if(miss>=0){show(miss,true);$('error').textContent='أجيبوا عن هذا السؤال من فضلكم.';return}
+  if(!$('consent').checked){$('error').textContent='يرجى الموافقة على المشاركة في أعلى الصفحة.';return}
+  if(!APPS_SCRIPT_URL.startsWith('https://script.google.com/macros/s/')){$('error').textContent='لم يتم إعداد رابط حفظ الإجابات بعد.';return}
+  $('send').disabled=true;$('send').textContent='جارٍ الإرسال…';
+  try{
+    await fetch(APPS_SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({formId:'parents',answers:A,consent:true})});
+    $('form').classList.add('hidden');$('thanks').classList.remove('hidden');scrollTo(0,0);
+  }catch(err){$('error').textContent='تعذّر الإرسال. تحققوا من الإنترنت وحاولوا مجددًا.';$('send').disabled=false;$('send').textContent='إرسال الإجابات'}
+};
+show(0);
+const vid=$('vid');
+function useVideo(){
+  vid.classList.remove('hidden');$('sound').classList.remove('hidden');$('intro').classList.add('has-video');
+}
+if(vid.readyState>=2)useVideo();else vid.onloadeddata=useVideo;
+// ===== تشخيص الفيديو (يبان في الكونصول) =====
+const log=(msg,...x)=>console.log('%c[فيديو]','color:#0f766e;font-weight:700',msg,...x);
+const WHY={1:'التحميل توقّف.',2:'مشكل في الشبكة.',3:'الملف مخسور ولا الترميز ما يتقراش. عاود صدّرو MP4 بترميز H.264.',4:'الملف ما لقيتوش ولا الصيغة ما تخدمش. تأكد من المسار assets/intro.mp4 والاسم (ماشي intro.mp4.mp4).'};
+function videoError(){
+  console.error('[فيديو] ما مشاش ❌ كود '+(vid.error?vid.error.code:'?')+': '+(WHY[vid.error?.code]||WHY[4]),'\nالرابط:',vid.src,vid.error?.message||'');
+}
+function tryPlay(){
+  vid.play().then(()=>log('راه يمشي ✅')).catch(e=>{
+    if(vid.error)return; // الخطأ يتكتب في videoError
+    console.warn('[فيديو] المتصفح ما خلاهش يبدا: '+e.name+'. '+(e.name==='NotAllowedError'?'التشغيل التلقائي ممنوع، اضغط على زر الصوت.':e.message));
+  });
+}
+log('نحاول نحمّل:',vid.src);
+vid.addEventListener('error',videoError);
+if(vid.error||vid.networkState===3)videoError();else tryPlay();
+vid.addEventListener('loadedmetadata',()=>log('تقرا الملف: '+vid.videoWidth+'×'+vid.videoHeight+'، المدة '+vid.duration.toFixed(1)+' ثانية'));
+vid.addEventListener('stalled',()=>console.warn('[فيديو] التحميل حبس، الأنترنت ضعيف ولا الملف كبير.'));
+vid.addEventListener('waiting',()=>console.warn('[فيديو] راه يستنى في التحميل…'));
+vid.addEventListener('ended',()=>log('كمل الفيديو.'));
+setTimeout(()=>{
+  if(vid.isConnected&&!vid.error&&vid.readyState<2)console.warn('[فيديو] فاتو 6 ثواني وما تحمّلش. networkState='+vid.networkState+'، readyState='+vid.readyState);
+},6000);
+$('sound').onclick=()=>{
+  vid.muted=!vid.muted;
+  if(!vid.muted){if(vid.ended)vid.currentTime=0;tryPlay()}
+  $('sound').textContent=vid.muted?'تشغيل الصوت':'كتم الصوت';
+};
+$('start').onclick=()=>{$('intro').classList.add('leave');setTimeout(()=>$('intro').remove(),900)};
+document.querySelector('main').inert=true;
+$('start').addEventListener('click',()=>document.querySelector('main').inert=false);
+</script>
+</body></html>
