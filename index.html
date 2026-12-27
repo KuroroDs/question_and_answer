@@ -138,7 +138,7 @@ function show(i,back){
   $('error').textContent='';nav();
 }
 $('img').onerror=()=>$('img').classList.add('hidden');
-$('q').onpointerdown=()=>tap=true;$('q').onkeydown=()=>tap=false;
+$('q').onpointerdown=()=>tap=true;$('q').onkeydown=()=>{tap=false};
 $('back').onclick=()=>show(cur-1,true);$('next').onclick=()=>show(cur+1);
 $('form').onsubmit=async e=>{
   e.preventDefault();
