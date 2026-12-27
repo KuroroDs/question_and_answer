@@ -53,6 +53,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .intro.has-video button{box-shadow:0 6px 24px #0008}
 .intro.has-video #sound{background:#0009}
 </style>
+<style>.intro p.pick{margin:14px 0 0;font-weight:700;color:#fff}.intro button[data-form]{margin:8px 4px 0;padding:14px 26px;min-width:210px}</style>
 <noscript><style>.intro{display:none}</style></noscript>
 </head>
 <body>
@@ -61,7 +62,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 <video id="vid" class="hidden" src="assets/intro.mp4" autoplay muted playsinline preload="auto"></video>
 <span class="logo">R</span><h2>RehaLink</h2><p>نرافقكم نحو دعم أفضل، خطوة بخطوة</p>
 <svg viewBox="0 0 400 90" aria-hidden="true"><path pathLength="1" d="M385 70C330 70 320 25 265 30S195 80 140 60S70 15 15 22"/><circle cx="385" cy="70" r="7" style="animation-delay:.8s"/><circle cx="265" cy="30" r="7" style="animation-delay:1.4s"/><circle cx="140" cy="60" r="7" style="animation-delay:2s"/><circle cx="15" cy="22" r="11" style="animation-delay:2.7s"/></svg>
-<button type="button" id="sound" class="hidden">تشغيل الصوت</button><button type="button" id="start">ابدأ الاستبيان</button>
+<button type="button" id="sound" class="hidden">تشغيل الصوت</button><p class="pick">اختاروا الاستبيان الخاص بكم</p><button type="button" data-form="parents">أنا وليّ أمر</button> <button type="button" data-form="slp">أنا أخصائي أرطفوني</button>
 </div></div>
 
 <main class="wrap">
@@ -73,13 +74,13 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 <p id="error" role="alert"></p>
 <div class="nav"><button type="button" id="back">السابق</button><span id="count"></span><button type="button" id="next">التالي</button><button id="send">إرسال الإجابات</button></div>
 </form>
-<div class="card done hidden" id="thanks"><span>✓</span><h2>شكرًا لمشاركتكم 🌿</h2><p>تم إرسال إجاباتكم.</p></div>
+<div class="card done hidden" id="thanks"><span>✓</span><h2>شكرًا لمشاركتكم 🌿</h2><p>تم إرسال إجاباتكم.</p><button type="button" onclick="location.reload()">العودة إلى الاختيار</button></div>
 </main>
 <script>
 // ضع هنا رابط Google Apps Script (ينتهي بـ /exec)
 const APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbyAmKyFxPX3khZ-xd9zfgUCQs2e3VFG2ESsaE1rp1J-lj2HbRq0Gj224hEMy_O-U2tV/exec';
 // [النوع: s اختيار واحد، m متعدد، t نص، s2 نص قصير] ، السؤال، الخيارات مفصولة بـ |
-const Q=[
+const PARENTS=[
 ['s','صلتك بالشخص المعني','الأم|الأب|قريب/ولي|أعتني بنفسي (بالغ)','family-support','من أنتم؟','نتعرّف على صلتكم بالشخص المعني.'],
 ['s','الفئة العمرية للشخص المعني','أقل من 3 سنوات|3–5|6–10|11–17|18 فأكثر','child-development','مرحلة النمو','تختلف الاحتياجات باختلاف العمر.'],
 ['m','الخدمة التي تحتاجونها','أرطفونيا|علاج طبيعي/كينيزيتيرابي|دعم نفسي|دعم تعلّمي|أخرى','speech-therapy','الخدمات المناسبة','أنواع الدعم التي تبحثون عنها.'],
@@ -98,8 +99,14 @@ const Q=[
 ['t','ما أهم مشكلة تتمنى أن تحلّها خدمة مثل RehaLink؟','','trust-and-feedback','صوتكم مهم','شاركونا المشكلة الأهم.'],
 ['s2','الولاية (اختياري)','','wilaya-location','منطقتكم','تساعدنا على فهم توزيع الاحتياجات.']
 ];
-const $=id=>document.getElementById(id),A=Q.map(q=>q[0]==='m'?[]:'');
-const optional=i=>i===10||Q[i][0][0]==='t'||Q[i][0]==='s2';
+const SLP=[["s", "سنوات الخبرة", "أقل من سنتين|2–5 سنوات|6–10 سنوات|أكثر من 10 سنوات", "family-support", "خبرتكم", "رأيكم يساعدنا على تطوير المنصة."], ["m", "كيف تتابع المستفيدين حاليًا؟", "واتساب/هاتف|ملفات ورقية|جداول/Excel|برنامج إلكتروني|لا متابعة منظمة", "appointment-planning", "المتابعة", "رأيكم يساعدنا على تطوير المنصة."], ["s", "ما مدى صعوبة التنسيق مع التخصصات الأخرى؟", "سهل|متوسط|صعب جدًا|لا أنسّق", "care-team", "التنسيق", "رأيكم يساعدنا على تطوير المنصة."], ["m", "مكان الممارسة", "عيادة خاصة|مؤسسة عمومية|مركز متعدد التخصصات|عمل مستقل|أخرى", "speech-therapy", "مكان الممارسة", "رأيكم يساعدنا على تطوير المنصة."], ["s", "كم مريضًا تتابع أسبوعيًا؟", "1–10|11–20|21–35|أكثر من 35", "child-development", "عدد المرضى", "رأيكم يساعدنا على تطوير المنصة."], ["s", "كم مرة يفوّت المرضى جلسات أو يتوقفون قبل تحقيق الأهداف؟", "نادرًا|أحيانًا|كثيرًا", "family-challenges", "الغيابات", "رأيكم يساعدنا على تطوير المنصة."], ["m", "أسباب الانقطاع الأكثر شيوعًا", "التكلفة|النقل/المسافة|توقيت الأسرة|ضعف فهم الخطة المنزلية|ضعف تعاون المريض|غياب المتابعة بين الجلسات|أخرى", "family-challenges", "أسباب الانقطاع", "رأيكم يساعدنا على تطوير المنصة."], ["s", "هل تقدّم جلسات عن بُعد حاليًا؟", "نعم بانتظام|أحيانًا|جرّبت وتوقفت|لا", "online-therapy", "العلاج عن بُعد", "رأيكم يساعدنا على تطوير المنصة."], ["t", "ما الحالات الأنسب للجلسات الأرطفونية عن بُعد؟", "", "digital-access", "الحالات عن بُعد", "رأيكم يساعدنا على تطوير المنصة."], ["t", "ما الحالات التي تتطلب حضورًا؟", "", "speech-therapy", "الحالات الحضورية", "رأيكم يساعدنا على تطوير المنصة."], ["m", "أهم وظائف المنصة بالنسبة لك (اختر حتى 3)", "حجز ومواعيد ودفع|جلسة فيديو مدمجة بأنشطة تفاعلية|خطة منزلية مبسطة|تقرير تقدم بين الجلسات|تنسيق آمن مع تخصص آخر|مطابقة المريض بالمختص المناسب|تذكير بالمواعيد", "home-activities", "وظائف المنصة", "رأيكم يساعدنا على تطوير المنصة."], ["s", "حدّدت المنصة سعرًا أدنى للحصة بين 800 و1000 دج. ما رأيك؟", "مناسب|مناسب بشرط (اذكر الشرط في الملاحظات)|منخفض جدًا|مرتفع", "service-pricing", "السعر الأدنى", "رأيكم يساعدنا على تطوير المنصة."], ["s", "ما سعر الحصة (30–45 د) الذي تراه عادلًا لتخصصك؟", "800–1000 دج|1001–1500 دج|1501–2500 دج|أكثر من 2500 دج", "service-pricing", "السعر العادل", "رأيكم يساعدنا على تطوير المنصة."], ["s", "أي نموذج تفضّل؟", "اشتراك شهري|عمولة على كل حصة|دفع حسب الاستخدام|لا أفضّل الدفع", "course-pricing", "نموذج الدفع", "رأيكم يساعدنا على تطوير المنصة."], ["s", "هل ترغب في تقديم دورات توعوية للأولياء عبر المنصة؟", "نعم|بشروط|لا", "parent-learning", "دورات الأولياء", "رأيكم يساعدنا على تطوير المنصة."], ["s", "هل تود المشاركة في تجربة أولية؟", "نعم|ربما بعد معرفة التفاصيل|لا", "trust-and-feedback", "التجربة الأولية", "رأيكم يساعدنا على تطوير المنصة."], ["t", "ما أكبر عائق يمنعك من استخدام المنصة؟ أو أي اقتراح؟", "", "trust-and-feedback", "رأيكم", "رأيكم يساعدنا على تطوير المنصة."]];
+const FORMS={
+  parents:{Q:PARENTS,title:'استبيان الأولياء',sub:'نودّ فهم احتياجات الأسر وتحدياتها في الوصول إلى خدمات التأهيل والمرافقة. من 3 إلى 4 دقائق، دون أسماء أو أرقام هواتف.'},
+  slp:{Q:SLP,title:'استبيان الأخصائيين الأرطفونيين',sub:'من 4 إلى 5 دقائق. لا تذكروا معلومات تكشف هوية المرضى.'}
+};
+const $=id=>document.getElementById(id);
+let formId='parents',Q=PARENTS,A=[];
+const optional=i=>(formId==='parents'&&i===10)||Q[i][0][0]==='t'||Q[i][0]==='s2';
 const ready=i=>optional(i)||A[i].length>0;
 let cur=0,tap=false;
 function nav(){
@@ -111,7 +118,7 @@ function nav(){
 }
 function show(i,back){
   cur=i;const [type,title,opts,pic,vt,vd]=Q[i],box=$('q');
-  box.innerHTML='<h2></h2>';box.firstChild.textContent=title+(i===10?' (اختياري)':'');
+  box.innerHTML='<h2></h2>';box.firstChild.textContent=title+(optional(i)&&!title.includes('اختياري')?' (اختياري)':'');
   if(type==='s'||type==='m'){
     opts.split('|').forEach((o,n)=>{
       const l=document.createElement('label'),x=document.createElement('input');
@@ -149,12 +156,22 @@ $('form').onsubmit=async e=>{
   if(!APPS_SCRIPT_URL.startsWith('https://script.google.com/macros/s/')){$('error').textContent='لم يتم إعداد رابط حفظ الإجابات بعد.';return}
   $('send').disabled=true;$('send').textContent='جارٍ الإرسال…';
   try{
-    const res=await fetch(APPS_SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({formId:'parents',answers:A,consent:true})});
+    const res=await fetch(APPS_SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({formId,answers:A,consent:true})});
     const out=await res.json();if(!out.ok)throw new Error(out.error);
     $('form').classList.add('hidden');$('thanks').classList.remove('hidden');scrollTo(0,0);
   }catch(err){console.error('[الإرسال]',err);$('error').textContent='تعذّر الإرسال. تحققوا من الإنترنت وحاولوا مجددًا.';$('send').disabled=false;$('send').textContent='إرسال الإجابات'}
 };
-show(0);
+function choose(id){
+  formId=id;Q=FORMS[id].Q;A=Q.map(q=>q[0]==='m'?[]:'');
+  document.querySelector('.hero h1').textContent=FORMS[id].title;
+  document.querySelector('.hero p').textContent=FORMS[id].sub;
+  document.title=FORMS[id].title+' | RehaLink';
+  show(0);
+  document.querySelector('main').inert=false;
+  $('intro').classList.add('leave');setTimeout(()=>$('intro').remove(),900);
+}
+document.querySelectorAll('[data-form]').forEach(b=>b.onclick=()=>choose(b.dataset.form));
+document.querySelector('main').inert=true;
 const vid=$('vid');
 function useVideo(){
   vid.classList.remove('hidden');$('sound').classList.remove('hidden');$('intro').classList.add('has-video');
@@ -187,8 +204,5 @@ $('sound').onclick=()=>{
   if(!vid.muted){if(vid.ended)vid.currentTime=0;tryPlay()}
   $('sound').textContent=vid.muted?'تشغيل الصوت':'كتم الصوت';
 };
-$('start').onclick=()=>{$('intro').classList.add('leave');setTimeout(()=>$('intro').remove(),900)};
-document.querySelector('main').inert=true;
-$('start').addEventListener('click',()=>document.querySelector('main').inert=false);
 </script>
 </body></html>
