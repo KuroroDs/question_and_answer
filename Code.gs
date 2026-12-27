@@ -124,3 +124,13 @@ function hashPassword_(password, salt) {
   return bytes.map(b => ('0' + ((b + 256) % 256).toString(16)).slice(-2)).join('');
 }
 function json_(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }
+function createPages() {
+  const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID'));
+  [['SLP', SLP_TITLES], ['Teachers', TEACHER_TITLES]].forEach(([name, titles]) => {
+    if (ss.getSheetByName(name)) return;
+    const sheet = ss.insertSheet(name);
+    sheet.appendRow(['Timestamp', 'Consent', ...titles]);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, titles.length + 2).setFontWeight('bold').setBackground('#dff2ec');
+  });
+}
